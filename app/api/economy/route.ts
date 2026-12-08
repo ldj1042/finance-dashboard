@@ -62,6 +62,26 @@ function validNumber(value: unknown): number | null {
     : null;
 }
 
+// 국채금리 상세 데이터 검증
+function validDetail(
+  value: unknown,
+  symbol: string
+): number | null {
+  const number = validNumber(value);
+
+  if (number === null) {
+    return null;
+  }
+
+  // 국채금리 상세 데이터의 0값은
+  // 누락 가능성이 있는 값으로 처리
+  if (symbol === "^TNX" && number === 0) {
+    return null;
+  }
+
+  return number;
+}
+
 // 개별 경제지표 데이터 수집
 async function fetchIndicator(indicator: Indicator) {
   const response = await fetch(
@@ -103,6 +123,7 @@ async function fetchIndicator(indicator: Indicator) {
     );
   }
 
+  // 등락률은 0도 정상적인 값이므로 유지
   const changeRate =
     validNumber(meta.regularMarketChangePercent) ??
     validNumber(meta.fulldayChangePercent);
@@ -117,24 +138,28 @@ async function fetchIndicator(indicator: Indicator) {
     price,
     changeRate,
 
-    high: validNumber(
-      meta.regularMarketDayHigh
+    high: validDetail(
+      meta.regularMarketDayHigh,
+      indicator.symbol
     ),
 
-    low: validNumber(
-      meta.regularMarketDayLow
+    low: validDetail(
+      meta.regularMarketDayLow,
+      indicator.symbol
     ),
 
     volume: validNumber(
       meta.regularMarketVolume
     ),
 
-    yearHigh: validNumber(
-      meta.fiftyTwoWeekHigh
+    yearHigh: validDetail(
+      meta.fiftyTwoWeekHigh,
+      indicator.symbol
     ),
 
-    yearLow: validNumber(
-      meta.fiftyTwoWeekLow
+    yearLow: validDetail(
+      meta.fiftyTwoWeekLow,
+      indicator.symbol
     ),
 
     marketTime: validNumber(
